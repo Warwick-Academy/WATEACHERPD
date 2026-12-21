@@ -14,7 +14,20 @@ export async function GET() {
     .select("id,name,email,user_type,job_title,department,phase,is_active,pd_email_reminders")
     .order("name")
   if (error) return NextResponse.json({ error: error.message }, { status: 400 })
-  return NextResponse.json({ staff: data ?? [] })
+
+  // Role and access of these people are decided in the console. The database refuses a change here as well.
+  const [settings, managed] = await Promise.all([
+    supabase.from("console_access_settings").select("required").maybeSingle(),
+    supabase.from("console_access").select("profile_id").not("profile_id", "is", null),
+  ])
+  const consoleError = settings.error ?? managed.error
+  if (consoleError) return NextResponse.json({ error: consoleError.message }, { status: 400 })
+  const people = new Set((managed.data ?? []).map((row) => row.profile_id))
+  const required = Boolean(settings.data?.required)
+  return NextResponse.json({
+    consoleRequired: required,
+    staff: (data ?? []).map((person) => ({ ...person, console_managed: required || people.has(person.id) })),
+  })
 }
 
 export async function PUT(request: Request) {

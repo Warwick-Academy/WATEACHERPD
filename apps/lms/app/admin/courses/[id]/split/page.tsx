@@ -37,7 +37,7 @@ export default function SplitCoursePage() {
   const [error, setError] = useState("")
 
   useEffect(() => {
-    if (!loading && (!user || userType !== "admin")) router.replace("/auth/admin/login")
+    if (!loading && (!user || userType !== "admin")) router.replace("/auth/learner/login")
   }, [loading, user, userType, router])
 
   useEffect(() => {

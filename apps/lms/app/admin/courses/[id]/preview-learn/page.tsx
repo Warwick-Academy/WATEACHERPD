@@ -71,7 +71,7 @@ export default function AdminCoursePreviewLearningPage() {
   // Check admin access and fetch course data
   useEffect(() => {
     if (!authLoading && (!user || (userType !== "admin" && userType !== "instructor"))) {
-      router.push("/auth/admin/login")
+      router.push("/auth/learner/login")
       return
     }
 

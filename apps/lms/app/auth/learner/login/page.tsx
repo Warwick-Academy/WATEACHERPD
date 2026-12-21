@@ -18,6 +18,8 @@ export default function StaffLoginPage() {
   useEffect(() => {
     if (searchParams.get("error") === "domain") {
       setError("Use a Warwick Academy Microsoft account ending in @warwick.bm.")
+    } else if (searchParams.get("error") === "access") {
+      setError("You have not been given access to Professional Development. Please contact a console administrator.")
     } else if (searchParams.get("error") === "microsoft") {
       setError("Microsoft sign-in was unsuccessful. Please try again.")
     }

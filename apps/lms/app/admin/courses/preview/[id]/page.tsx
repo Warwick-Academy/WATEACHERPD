@@ -106,7 +106,7 @@ export default function InstructorCoursePreviewPage() {
 
   useEffect(() => {
     if (!authLoading && (!user || (userType !== "admin" && userType !== "instructor"))) {
-      router.push("/auth/admin/login")
+      router.push("/auth/learner/login")
     }
   }, [user, userType, authLoading, router])
 

@@ -21,8 +21,20 @@ export async function middleware(request: NextRequest) {
       })
     }
 
+    // Many API routes use the service role key, which skips the database rules, so a signed-in person without access
+    // is stopped here. Requests without a session (console, webhooks, signing in) are not affected.
+    let response = NextResponse.next()
+    const signedIn = request.cookies.getAll().some(({ name }) => name.startsWith('sb-') && name.includes('-auth-token'))
+    if (signedIn && !request.nextUrl.pathname.startsWith('/api/auth/') && request.nextUrl.pathname !== '/api/console/access') {
+      try {
+        response = await updateSession(request)
+      } catch (error) {
+        console.error('Access check failed:', error)
+        response = NextResponse.json({ error: 'Your access could not be checked. Please try again.' }, { status: 503 })
+      }
+    }
+
     // Add CORS headers to API responses
-    const response = NextResponse.next()
     response.headers.set('Access-Control-Allow-Origin', allowedOrigin)
     response.headers.set('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS')
     response.headers.set('Access-Control-Allow-Headers', 'Content-Type, Authorization')

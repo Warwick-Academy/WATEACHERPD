@@ -69,7 +69,7 @@ export default function SettingsPage() {
     if (!authLoading) {
       // Only admins can access settings page (instructors are blocked)
       if (!user || userType !== "admin") {
-        router.push("/auth/admin/login")
+        router.push("/auth/learner/login")
       }
     }
   }, [user, userType, authLoading, router])

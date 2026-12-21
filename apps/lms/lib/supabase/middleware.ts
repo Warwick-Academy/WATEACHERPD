@@ -1,5 +1,25 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
+import { isAccessDenied } from '@/lib/console-access'
+
+/** Signs the person out here and says why. The session cookies must be cleared, or the login page sends them back. */
+async function refuseAccess(
+  request: NextRequest,
+  supabase: ReturnType<typeof createServerClient>,
+  currentResponse: () => NextResponse
+) {
+  const path = request.nextUrl.pathname
+  if (path.startsWith('/api')) {
+    return NextResponse.json({ error: 'You do not have access to this app.' }, { status: 403 })
+  }
+  await supabase.auth.signOut({ scope: 'local' })
+  const url = request.nextUrl.clone()
+  url.pathname = '/auth/learner/login'
+  url.search = '?error=access'
+  const response = NextResponse.redirect(url)
+  currentResponse().cookies.getAll().forEach((cookie) => response.cookies.set(cookie))
+  return response
+}
 
 export async function updateSession(request: NextRequest) {
   // Check if Supabase is configured
@@ -57,14 +77,9 @@ export async function updateSession(request: NextRequest) {
     // No active session - redirect to appropriate login page based on route
     const url = request.nextUrl.clone()
     
-    // Admin routes redirect to admin login
-    if (request.nextUrl.pathname.startsWith('/admin')) {
-      url.pathname = '/auth/admin/login'
-    } else {
-      // All other protected routes (learner routes) redirect to learner login
-      url.pathname = '/auth/learner/login'
-    }
-    
+    // Everyone signs in with Microsoft. /auth/admin/login stays as the emergency way in and is not linked.
+    url.pathname = '/auth/learner/login'
+
     return NextResponse.redirect(url)
   }
 
@@ -72,16 +87,19 @@ export async function updateSession(request: NextRequest) {
   if (user) {
     // Get user type from profile
     // Try to use service role client to bypass RLS if available
-    let profile = null
+    let profile: { user_type: string | null; is_active: boolean } | null = null
+    let accessDenied = false
     try {
       // First try with regular client
       const { data, error } = await supabase
         .from('profiles')
-        .select('user_type')
+        .select('user_type, is_active')
         .eq('id', user.id)
         .single()
       
-      if (!error && data) {
+      if (isAccessDenied(error)) {
+        accessDenied = true
+      } else if (!error && data) {
         profile = data
       } else {
         // If RLS blocks, try with service role client (only if available)
@@ -90,7 +108,7 @@ export async function updateSession(request: NextRequest) {
           const serviceClient = createServiceRoleClient()
           const { data: serviceData } = await serviceClient
             .from('profiles')
-            .select('user_type')
+            .select('user_type, is_active')
             .eq('id', user.id)
             .single()
           
@@ -104,6 +122,10 @@ export async function updateSession(request: NextRequest) {
       }
     } catch (error) {
       console.error('Error fetching profile in middleware:', error)
+    }
+
+    if (accessDenied || profile?.is_active === false) {
+      return refuseAccess(request, supabase, () => supabaseResponse)
     }
 
     // Determine user type - default to 'user' only if profile fetch completely failed
@@ -133,31 +155,14 @@ export async function updateSession(request: NextRequest) {
 
     // If trying to access auth pages, redirect to appropriate dashboard
     if (request.nextUrl.pathname.startsWith('/auth')) {
-      // Prevent admins from accessing learner auth pages
-      if (request.nextUrl.pathname.startsWith('/auth/learner') && userType === 'admin') {
-        url.pathname = '/auth/admin/login'
-        return NextResponse.redirect(url)
-      }
-      
-      // Prevent learners from accessing admin auth pages
-      if (request.nextUrl.pathname.startsWith('/auth/admin') && userType !== 'admin') {
-        url.pathname = '/auth/learner/login'
-        return NextResponse.redirect(url)
-      }
-      
-      // If already logged in and accessing correct auth page, redirect to dashboard
-      if (userType === 'admin') {
-        url.pathname = '/pd'
-      } else {
-        url.pathname = '/pd'
-      }
+      // Already signed in: go to the dashboard
+      url.pathname = '/pd'
       return NextResponse.redirect(url)
     }
 
     // Protect admin routes - only admins can access
     if (request.nextUrl.pathname.startsWith('/admin') && userType !== 'admin') {
-      // Non-admin trying to access admin route, redirect to admin login
-      url.pathname = '/auth/admin/login'
+      url.pathname = '/pd'
       return NextResponse.redirect(url)
     }
 

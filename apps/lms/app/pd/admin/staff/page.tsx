@@ -15,12 +15,13 @@ import { Label } from "@/components/ui/label"
 import { toast } from "sonner"
 import type { PdProfile } from "@/lib/pd/types"
 
-type StaffRow = PdProfile & { role?: string }
+type StaffRow = PdProfile & { role?: string; console_managed?: boolean }
 
 export default function StaffAdminPage() {
   const [staff, setStaff] = useState<StaffRow[]>([])
   const [search, setSearch] = useState("")
   const [loading, setLoading] = useState(true)
+  const [consoleRequired, setConsoleRequired] = useState(false)
   const [selected, setSelected] = useState<StaffRow | null>(null)
   const [edit, setEdit] = useState<Partial<StaffRow>>({})
   const [csvRows, setCsvRows] = useState<any[]>([])
@@ -34,6 +35,7 @@ export default function StaffAdminPage() {
     const body = await response.json()
     if (!response.ok) throw new Error(body.error || "Failed to load staff")
     setStaff(body.staff)
+    setConsoleRequired(Boolean(body.consoleRequired))
     setLoading(false)
   }
 
@@ -125,7 +127,7 @@ export default function StaffAdminPage() {
     <div className="mx-auto max-w-7xl space-y-6 p-4 sm:p-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div><h1 className="text-2xl font-semibold sm:text-3xl">Staff</h1><p className="text-sm text-muted-foreground">Manage Warwick Academy staff profiles.</p></div>
-        <Button variant="outline" onClick={() => { setImportOpen(true); setImportResults(null); setCsvRows([]) }}><Upload className="mr-2 h-4 w-4" />Import CSV</Button>
+        {!consoleRequired && <Button variant="outline" onClick={() => { setImportOpen(true); setImportResults(null); setCsvRows([]) }}><Upload className="mr-2 h-4 w-4" />Import CSV</Button>}
       </div>
 
       <Card>
@@ -162,8 +164,9 @@ export default function StaffAdminPage() {
             <div className="grid gap-2"><Label>Job title</Label><Input value={edit.job_title ?? ""} onChange={(event) => setEdit({ ...edit, job_title: event.target.value })} /></div>
             <div className="grid gap-2"><Label>Department</Label><Input value={edit.department ?? ""} onChange={(event) => setEdit({ ...edit, department: event.target.value })} /></div>
             <div className="grid gap-2"><Label>Phase</Label><Select value={edit.phase ?? "secondary"} onValueChange={(phase: "primary" | "secondary" | "both") => setEdit({ ...edit, phase })}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="primary">Primary</SelectItem><SelectItem value="secondary">Secondary</SelectItem><SelectItem value="both">Both</SelectItem></SelectContent></Select></div>
-            <div className="grid gap-2"><Label>Role</Label><Select value={edit.user_type ?? "user"} onValueChange={(user_type: "user" | "admin" | "instructor" | "leadership") => setEdit({ ...edit, user_type })}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="user">Staff</SelectItem><SelectItem value="admin">Admin</SelectItem><SelectItem value="instructor">Instructor</SelectItem><SelectItem value="leadership">Leadership</SelectItem></SelectContent></Select></div>
-            <div className="flex items-center gap-2"><Checkbox checked={Boolean(edit.is_active)} onCheckedChange={(checked) => setEdit({ ...edit, is_active: checked === true })} /><Label>Active</Label></div>
+            <div className="grid gap-2"><Label>Role</Label><Select value={edit.user_type ?? "user"} disabled={selected?.console_managed} onValueChange={(user_type: "user" | "admin" | "instructor" | "leadership") => setEdit({ ...edit, user_type })}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="user">Staff</SelectItem><SelectItem value="admin">Admin</SelectItem><SelectItem value="instructor">Instructor</SelectItem><SelectItem value="leadership">Leadership</SelectItem></SelectContent></Select></div>
+            <div className="flex items-center gap-2"><Checkbox checked={Boolean(edit.is_active)} disabled={selected?.console_managed} onCheckedChange={(checked) => setEdit({ ...edit, is_active: checked === true })} /><Label>Active</Label></div>
+            {selected?.console_managed && <p className="text-sm text-muted-foreground">Role and access are managed in the Warwick Academy console, under App access.</p>}
           </div>
           <SheetFooter>
             {selected && <Button asChild variant="outline"><Link href={`/pd/admin/staff/${selected.id}/preview`}>Preview account</Link></Button>}

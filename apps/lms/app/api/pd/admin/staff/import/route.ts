@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { createClient, createServiceRoleClient } from "@/lib/supabase/server"
+import { isManagedInConsole, MANAGED_IN_CONSOLE } from "@/lib/console-access"
 
 export async function POST(request: Request) {
   const supabase = await createClient()
@@ -29,6 +30,11 @@ export async function POST(request: Request) {
     const phase = ["primary", "secondary", "both"].includes(raw.phase) ? raw.phase : "secondary"
     if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !email.endsWith("@warwick.bm")) {
       results.push({ name, email, status: "Skipped: invalid staff details or email" })
+      continue
+    }
+
+    if (await isManagedInConsole(service, email)) {
+      results.push({ name, email, status: `Skipped: ${MANAGED_IN_CONSOLE}` })
       continue
     }
 

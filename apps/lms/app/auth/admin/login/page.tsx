@@ -84,8 +84,8 @@ export default function AdminLoginPage() {
         </div>
         <Card className="w-full">
           <CardHeader className="p-4 sm:p-6">
-            <CardTitle className="text-xl sm:text-2xl">Admin Login</CardTitle>
-            <CardDescription className="text-sm sm:text-base">Enter your admin credentials to access the dashboard</CardDescription>
+            <CardTitle className="text-xl sm:text-2xl">Emergency admin login</CardTitle>
+            <CardDescription className="text-sm sm:text-base">Only for when Microsoft sign-in is not working</CardDescription>
           </CardHeader>
           <form onSubmit={handleSubmit}>
             <CardContent className="p-4 sm:p-6 pt-0 space-y-4">
@@ -143,7 +143,7 @@ export default function AdminLoginPage() {
               </Button>
               <div className="text-center text-xs sm:text-sm">
                 <Link href="/auth/learner/login" className="text-primary underline">
-                  Learner Login
+                  Sign in with Microsoft
                 </Link>
               </div>
             </CardFooter>
