@@ -57,7 +57,7 @@ export default function AdminPurchasesPage() {
 
   useEffect(() => {
     if (!authLoading && (!user || userType !== "admin")) {
-      router.push("/auth/admin/login")
+      router.push("/auth/learner/login")
     }
   }, [user, userType, authLoading, router])
 

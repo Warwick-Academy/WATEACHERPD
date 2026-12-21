@@ -80,7 +80,7 @@ export default function LearnersPage() {
     if (!authLoading) {
       const isAdmin = userType === "admin"
       if (!user || !isAdmin) {
-        router.push("/auth/admin/login")
+        router.push("/auth/learner/login")
       }
     }
   }, [user, userType, authLoading, router])

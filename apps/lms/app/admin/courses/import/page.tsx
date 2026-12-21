@@ -36,7 +36,7 @@ export default function ImportCoursePage() {
   const userId = user?.id
 
   useEffect(() => {
-    if (!loading && (!user || userType !== "admin")) router.replace("/auth/admin/login")
+    if (!loading && (!user || userType !== "admin")) router.replace("/auth/learner/login")
   }, [loading, user, userType, router])
 
   useEffect(() => {

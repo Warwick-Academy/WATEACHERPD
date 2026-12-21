@@ -208,7 +208,7 @@ export default function MobileMenu({
                         key={item.href}
                         onClick={() => {
                           setIsOpen(false)
-                          logout(userType)
+                          logout()
                         }}
                         className="flex items-center py-3 px-4 rounded-lg text-base font-medium w-full text-left text-muted-foreground hover:text-foreground hover:bg-accent"
                       >

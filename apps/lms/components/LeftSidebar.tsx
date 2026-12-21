@@ -128,7 +128,7 @@ export default function LeftSidebar({ userType, isLeadership = false, isFeedback
               <Button
                 key={item.href}
                 variant="ghost"
-                onClick={() => logout(userType)}
+                onClick={() => logout()}
                 className="w-full justify-start mb-2 text-muted-foreground hover:text-foreground hover:bg-accent"
               >
                 <item.icon className="mr-2 h-4 w-4" />

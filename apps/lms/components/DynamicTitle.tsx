@@ -34,7 +34,6 @@ function getPageNameFromPath(pathname: string): string | null {
     "/admin/purchases": "Purchases",
     "/auth/admin/login": "Admin Login",
     "/auth/learner/login": "Login",
-    "/auth/learner/signup": "Sign Up",
     "/forgot-password": "Forgot Password",
     "/forgot-password/code": "Reset Password",
     "/forgot-password/new-password": "New Password",

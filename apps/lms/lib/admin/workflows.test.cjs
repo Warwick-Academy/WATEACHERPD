@@ -73,6 +73,7 @@ function mockDatabase(role = "admin") {
   const mocks = {
     "next/server": { NextResponse: { json: (body, options) => ({ body, status: options?.status ?? 200 }) } },
     "@/lib/supabase/server": { createClient: async () => client, createServiceRoleClient: () => client },
+    "@/lib/console-access": { isManagedInConsole: async (_service, email) => email.startsWith("managed@"), MANAGED_IN_CONSOLE: "managed" },
     "@/lib/utils/errorHandler": { logError() {}, logWarning() {}, logInfo() {}, createErrorResponse: () => ({ error: "Database error" }) },
     "@/lib/quiz/course-eligibility": { hasPassedCourseQuizzes: async () => true },
   }
@@ -95,6 +96,14 @@ test("admin creation uses service auth, confirms email, updates trigger profile 
   db.state.profiles[0].user_type = "user"
   const forbidden = await route.POST(request({ email: "x@example.com", name: "X", userType: "user", generatePassword: true }))
   assert.equal(forbidden.status, 403)
+})
+
+test("people who are managed in the console cannot be created here", async () => {
+  const db = mockDatabase()
+  const route = loadRoute("users", db.mocks)
+  const response = await route.POST({ json: async () => ({ email: "managed@example.com", name: "X", userType: "admin", generatePassword: true }) })
+  assert.equal(response.status, 409)
+  assert.equal(db.state.created.length, 0)
 })
 
 test("failed profile update rolls back created auth user", async () => {

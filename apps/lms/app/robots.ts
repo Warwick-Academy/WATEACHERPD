@@ -15,11 +15,6 @@ export default function robots(): MetadataRoute.Robots {
         allow: '/auth/learner/login',
         disallow: '/',
       },
-      {
-        userAgent: '*',
-        allow: '/auth/learner/signup',
-        disallow: '/',
-      },
     ],
     sitemap: `${baseUrl}/sitemap.xml`,
   }

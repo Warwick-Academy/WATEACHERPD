@@ -64,7 +64,7 @@ export default function ProfilePage() {
 
   useEffect(() => {
     if (!authLoading && (!authUser || userType !== "admin")) {
-      router.push("/auth/admin/login")
+      router.push("/auth/learner/login")
     }
   }, [authUser, userType, authLoading, router])
 

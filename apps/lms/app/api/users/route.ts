@@ -1,3 +1,4 @@
+import { isManagedInConsole, MANAGED_IN_CONSOLE } from "@/lib/console-access"
 import { createClient, createServiceRoleClient } from "@/lib/supabase/server"
 import { NextResponse } from "next/server"
 import { logError, logWarning, logInfo, createErrorResponse } from "@/lib/utils/errorHandler"
@@ -180,6 +181,10 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Provide a name, valid email, role and password of at least 8 characters" }, { status: 400 })
   }
 
+  if (await isManagedInConsole(serviceClient, email)) {
+    return NextResponse.json({ error: MANAGED_IN_CONSOLE }, { status: 409 })
+  }
+
   const temporaryPassword = generatePassword === true ? `Aa1!${randomBytes(18).toString("base64url")}` : undefined
   const { data: authUser, error: authError } = await serviceClient.auth.admin.createUser({
     email: email.trim().toLowerCase(),
@@ -197,7 +202,7 @@ export async function POST(request: Request) {
   // The auth trigger creates the profile; update it rather than inserting a duplicate.
   const { data: newProfile, error: profileError } = await serviceClient
     .from("profiles")
-    .update({ name: name.trim(), user_type: userType })
+    .update({ name: name.trim(), user_type: userType, is_active: true })
     .eq("id", authUser.user.id)
     .select()
     .single()

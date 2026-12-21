@@ -70,7 +70,7 @@ export default function AdminCourseLearningPage() {
   // Redirect if not admin
   useEffect(() => {
     if (!authLoading && (!user || userType !== "admin")) {
-      router.push("/auth/admin/login")
+      router.push("/auth/learner/login")
     }
   }, [authLoading, user, userType, router])
 

@@ -284,7 +284,6 @@ export default function ClientLayout({
     const isProtectedRoute = pathname.startsWith('/admin/') || pathname.startsWith('/learner/') || pathname.startsWith('/pd')
     const isAuthPage = [
       "/auth/learner/login",
-      "/auth/learner/signup",
       "/auth/admin/login",
       "/forgot-password",
       "/forgot-password/code",

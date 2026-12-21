@@ -1,6 +1,6 @@
 "use client"
 
-export async function logout(userType?: "user" | "admin" | "instructor" | "leadership") {
+export async function logout() {
   try {
     // Call the logout API endpoint to sign out from Supabase
     await fetch("/api/auth/logout", {
@@ -22,11 +22,5 @@ export async function logout(userType?: "user" | "admin" | "instructor" | "leade
     }
   })
 
-  // Redirect to appropriate login page
-  if (userType === "admin" || userType === "instructor") {
-    window.location.href = "/auth/admin/login"
-  } else {
-    window.location.href = "/auth/learner/login"
-  }
+  window.location.href = "/auth/learner/login"
 }
-

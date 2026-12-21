@@ -15,10 +15,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'monthly',
       priority: 0.8,
     },
-    {
-      url: `${baseUrl}/auth/learner/signup`,
-      changeFrequency: 'monthly',
-      priority: 0.8,
-    },
   ]
 }
